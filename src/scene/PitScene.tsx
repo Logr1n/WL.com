@@ -1,6 +1,8 @@
 import { Suspense, useEffect, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { EffectComposer, Bloom, Vignette, Noise, ChromaticAberration, Glitch } from '@react-three/postprocessing'
+import { Text } from '@react-three/drei'
+import oswald from '@fontsource/oswald/files/oswald-cyrillic-700-normal.woff?url'
 import { GlitchMode } from 'postprocessing'
 import { useNavigate } from 'react-router-dom'
 import * as THREE from 'three'
@@ -12,6 +14,7 @@ import { Figurine, type Pose } from './Figurine'
 import { LabelPlane } from './LabelPlane'
 import { ASTON, FERRARI, MERCEDES, RED_BULL } from './liveries'
 import { BOARD_LINES, GAS } from '../copy'
+import { PitRays } from './PitShaders'
 
 function LocalEnv() {
   const { gl, scene } = useThree()
@@ -30,6 +33,16 @@ function LocalEnv() {
 
 function Rig({ beat, mobile }: { beat: number; mobile: boolean }) {
   const look = useRef(new THREE.Vector3(0, 1.12, -0.4))
+  const fly = useRef(0)
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const onWheel = (event: WheelEvent) => {
+      event.preventDefault()
+      fly.current = THREE.MathUtils.clamp(fly.current + event.deltaY * 0.0016, -0.25, 0.9)
+    }
+    window.addEventListener('wheel', onWheel, { passive: false })
+    return () => window.removeEventListener('wheel', onWheel)
+  }, [])
   useFrame((state, dt) => {
     const cam = state.camera as THREE.PerspectiveCamera
     const dest = new THREE.Vector3(mobile ? 0 : 0.05, mobile ? 2.35 : 1.78, mobile ? 9.6 : 6.4)
@@ -37,6 +50,8 @@ function Rig({ beat, mobile }: { beat: number; mobile: boolean }) {
     if (beat === 2) dest.set(0, mobile ? 1.85 : 1.55, mobile ? 7.5 : 6.5)
     if (beat >= 3 && beat < 5) dest.x = mobile ? 0.55 : 0.85
     if (beat === 5) dest.set(0, mobile ? 2.15 : 1.7, mobile ? 9.4 : 7.1)
+    dest.z -= fly.current * (mobile ? 1.6 : 2.1)
+    dest.y -= fly.current * 0.18
     const k = 1 - Math.exp(-1.8 * dt)
     cam.position.lerp(dest, k)
     const lookAt = new THREE.Vector3(
@@ -98,22 +113,24 @@ function Gas({ beat }: { beat: number }) {
     >
       <mesh>
         <circleGeometry args={[0.74, 48]} />
-        <meshStandardMaterial color="#e10600" emissive="#ff2436" emissiveIntensity={2.2} roughness={0.35} toneMapped={false} />
+        <meshStandardMaterial color="#e10600" emissive="#ff2436" emissiveIntensity={0.55} roughness={0.4} />
       </mesh>
       <mesh position={[0, 0, 0.02]}>
         <ringGeometry args={[0.74, 0.86, 48]} />
         <meshBasicMaterial color="#ffd7db" toneMapped={false} />
       </mesh>
-      <group position={[0, 0, 0.04]}>
-        <LabelPlane
-          lines={[GAS]}
-          world={[1.28, 0.42]}
-          canvas={[1024, 360]}
-          width={1024}
-          height={360}
-          style={{ fg: '#ffffff', bg: 'transparent', glow: '#ffe8ea' }}
-        />
-      </group>
+      <Text
+        position={[0, 0, 0.16]}
+        font={oswald}
+        fontSize={0.32}
+        color="#fff6ea"
+        anchorX="center"
+        anchorY="middle"
+        renderOrder={4}
+        material-depthTest={false}
+      >
+        {GAS}
+      </Text>
     </group>
   )
 }
@@ -397,6 +414,7 @@ export function PitScene({
   }, [beat])
 
   return (
+    <>
     <Canvas
       shadows
       dpr={[1, 1.5]}
@@ -412,5 +430,7 @@ export function PitScene({
     >
       <Scene beat={beat} mobile={mobile} lit={lit} setBeat={setBeat} />
     </Canvas>
+    <PitRays lit={lit} />
+    </>
   )
 }

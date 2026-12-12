@@ -1,8 +1,8 @@
 import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { MeshReflectorMaterial, RoundedBox } from '@react-three/drei'
+import { ContactShadows, MeshReflectorMaterial, RoundedBox } from '@react-three/drei'
 import * as THREE from 'three'
-import { checkerTex, panelTex } from './textures'
+import { asphaltTex, checkerTex, panelTex, telemetryTex } from './textures'
 
 const REDS: [number, number, number][] = [
   [-3.7, 2.3, 1.4],
@@ -41,9 +41,113 @@ function useFlag() {
   }, [])
 }
 
+function cable(points: [number, number, number][]) {
+  const curve = new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p)))
+  return new THREE.TubeGeometry(curve, 24, 0.028, 6, false)
+}
+
+function Cables() {
+  const group = useRef<THREE.Group>(null)
+  const geos = useMemo(
+    () => [
+      cable([
+        [0.2, 3.35, -0.4],
+        [0.35, 2.5, -0.1],
+        [0.05, 1.7, 0.25],
+        [0.2, 1.15, 0.05],
+      ]),
+      cable([
+        [-0.8, 3.35, -1.2],
+        [-0.55, 2.4, -0.7],
+        [-0.9, 1.6, -0.3],
+        [-0.6, 1.05, -0.55],
+      ]),
+      cable([
+        [1.1, 3.35, -1.8],
+        [0.85, 2.35, -1.3],
+        [1.15, 1.55, -0.9],
+      ]),
+    ],
+    [],
+  )
+  useFrame(({ clock }) => {
+    if (group.current) group.current.rotation.z = Math.sin(clock.elapsedTime * 0.65) * 0.035
+  })
+  return (
+    <group ref={group}>
+      {geos.map((geometry, i) => (
+        <mesh key={i} geometry={geometry} castShadow>
+          <meshStandardMaterial color="#1a1c22" roughness={0.62} metalness={0.25} />
+        </mesh>
+      ))}
+    </group>
+  )
+}
+
+function Monitors({ lit }: { lit: number }) {
+  const screen = useMemo(() => telemetryTex(), [])
+  const tick = useRef(0)
+  useFrame(() => {
+    tick.current += 1
+    if (tick.current % 4 !== 0) return
+    screen.paint(Math.floor(tick.current / 4))
+    screen.tex.needsUpdate = true
+  })
+  const cells: [number, number][] = [
+    [-0.55, 0.45],
+    [0.55, 0.45],
+    [-0.55, -0.35],
+    [0.55, -0.35],
+    [-0.55, -1.15],
+    [0.55, -1.15],
+  ]
+  return (
+    <group position={[-3.9, 1.7, -0.4]} rotation={[0, -Math.PI / 2, 0]}>
+      <mesh position={[0, -0.35, -0.04]}>
+        <boxGeometry args={[2.5, 2.5, 0.06]} />
+        <meshStandardMaterial color="#16181e" metalness={0.4} roughness={0.45} />
+      </mesh>
+      {cells.map(([x, y]) => (
+        <mesh key={`${x}${y}`} position={[x, y, 0.02]}>
+          <planeGeometry args={[0.95, 0.62]} />
+          <meshStandardMaterial
+            map={screen.tex}
+            emissive="#9fdfff"
+            emissiveMap={screen.tex}
+            emissiveIntensity={(lit / 8) * 1.8}
+            roughness={0.35}
+            metalness={0.15}
+            toneMapped={false}
+          />
+        </mesh>
+      ))}
+    </group>
+  )
+}
+
+function Crew({ position, rotation }: { position: [number, number, number]; rotation: number }) {
+  return (
+    <group position={position} rotation={[0, rotation, 0]}>
+      <mesh position={[0, 0.92, 0]} castShadow>
+        <capsuleGeometry args={[0.16, 0.5, 4, 8]} />
+        <meshStandardMaterial color="#1c1e24" roughness={0.72} />
+      </mesh>
+      <mesh position={[0, 1.42, 0]}>
+        <sphereGeometry args={[0.11, 14, 12]} />
+        <meshStandardMaterial color="#2c261f" roughness={0.8} />
+      </mesh>
+      <mesh position={[0, 0.55, 0.08]}>
+        <boxGeometry args={[0.22, 0.16, 0.12]} />
+        <meshStandardMaterial color="#8d1a22" roughness={0.5} />
+      </mesh>
+    </group>
+  )
+}
+
 export function Garage({ lit }: { lit: number }) {
   const checker = useChecker()
   const flagTex = useFlag()
+  const asphalt = useMemo(() => asphaltTex(), [])
   const flag = useRef<THREE.Mesh>(null)
   const reds = REDS.length
   const panels = useMemo(() => panelTex(), [])
@@ -68,7 +172,7 @@ export function Garage({ lit }: { lit: number }) {
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, -1]} receiveShadow>
         <planeGeometry args={[14, 16]} />
-        <meshStandardMaterial map={checker} roughness={0.55} metalness={0.18} />
+        <meshStandardMaterial map={checker} roughness={0.42} metalness={0.22} transparent opacity={0.58} />
       </mesh>
       <mesh position={[0, 1.6, -7.2]}>
         <planeGeometry args={[16, 4]} />
@@ -84,14 +188,16 @@ export function Garage({ lit }: { lit: number }) {
         <boxGeometry args={[8.5, 0.12, 12]} />
         <meshStandardMaterial color="#0e1014" roughness={0.7} />
       </mesh>
-      <mesh position={[0, 0.01, -6.4]} rotation={[-Math.PI / 2, 0, 0]}>
+      <mesh position={[0, 0.01, -6.4]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[10, 3.2]} />
-        <meshStandardMaterial color="#1c1e24" roughness={0.85} />
+        <meshStandardMaterial map={asphalt} roughness={0.92} metalness={0.04} />
       </mesh>
-      <mesh position={[0, 0.02, -6.2]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[0.12, 3]} />
-        <meshBasicMaterial color="#d8d8d8" />
-      </mesh>
+      {[-1.15, 1.15].map((x) => (
+        <mesh key={`lane${x}`} position={[x, 0.025, -6.2]} rotation={[-Math.PI / 2, 0, 0]}>
+          <planeGeometry args={[0.08, 2.8]} />
+          <meshStandardMaterial color="#d5d5d5" roughness={0.5} />
+        </mesh>
+      ))}
 
       {REDS.map(([x, y, z], i) => {
         const on = lit > i ? 1 : 0
@@ -180,6 +286,48 @@ export function Garage({ lit }: { lit: number }) {
         <meshStandardMaterial color="#ffb703" emissive="#ffb703" emissiveIntensity={lit > 4 ? 3 : 0} />
       </mesh>
 
+      <Cables />
+      <Monitors lit={lit} />
+      <Crew position={[-3.15, 0, -2.15]} rotation={-1.15} />
+      <Crew position={[3.35, 0, -4.15]} rotation={0.2} />
+      <mesh position={[-1.55, 3.38, -1.2]}>
+        <boxGeometry args={[0.05, 0.05, 7.2]} />
+        <meshStandardMaterial color="#3c4048" metalness={0.65} roughness={0.32} />
+      </mesh>
+      <mesh position={[1.55, 3.38, -1.2]}>
+        <boxGeometry args={[0.05, 0.05, 7.2]} />
+        <meshStandardMaterial color="#3c4048" metalness={0.65} roughness={0.32} />
+      </mesh>
+      <group position={[0, 2.95, -6.35]}>
+        {[-2.4, -0.8, 0.8, 2.4].map((x) => (
+          <mesh key={`canopy${x}`} position={[x, 0, 0]} rotation={[0.35, 0, 0]}>
+            <boxGeometry args={[1.45, 0.05, 1.15]} />
+            <meshStandardMaterial color="#e6e2d8" roughness={0.62} />
+          </mesh>
+        ))}
+      </group>
+      <group position={[3.5, 0.7, -3.5]}>
+        <RoundedBox args={[0.5, 1.1, 1.05]} radius={0.04} smoothness={2}>
+          <meshStandardMaterial color="#8d1a22" metalness={0.35} roughness={0.45} />
+        </RoundedBox>
+      </group>
+      <group position={[3.15, 0.22, -4.35]}>
+        <mesh position={[0, 0.08, 0]}>
+          <boxGeometry args={[0.7, 0.08, 0.45]} />
+          <meshStandardMaterial color="#2a2c32" metalness={0.4} roughness={0.5} />
+        </mesh>
+        {[0, 1, 2].map((i) => (
+          <mesh key={i} position={[0, 0.22 + i * 0.16, 0]} rotation={[Math.PI / 2, 0, 0.2]}>
+            <torusGeometry args={[0.22, 0.07, 8, 16]} />
+            <meshStandardMaterial color="#1a1a1a" roughness={0.8} />
+          </mesh>
+        ))}
+      </group>
+      <mesh position={[-3.72, 1.25, 1.7]} rotation={[0.4, 0, 1.2]}>
+        <torusGeometry args={[0.22, 0.045, 8, 16]} />
+        <meshStandardMaterial color="#111" roughness={0.7} />
+      </mesh>
+      <ContactShadows position={[0, 0.015, -0.6]} opacity={0.4} scale={16} blur={2.4} far={4.5} color="#000000" />
       <group position={[2.15, 0, 0.35]}>
         <mesh position={[0, 0.28, 0]} castShadow>
           <boxGeometry args={[0.62, 0.48, 0.42]} />

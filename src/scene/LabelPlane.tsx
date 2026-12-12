@@ -9,9 +9,10 @@ type Props = {
   world: [number, number]
   style: Omit<LabelStyle, 'lines'>
   canvas?: [number, number]
+  overlay?: boolean
 }
 
-export function LabelPlane({ lines, width, height, world, style, canvas }: Props) {
+export function LabelPlane({ lines, width, height, world, style, canvas, overlay }: Props) {
   const [map, setMap] = useState<THREE.CanvasTexture | null>(null)
   const key = lines.join('\n')
 
@@ -32,9 +33,15 @@ export function LabelPlane({ lines, width, height, world, style, canvas }: Props
 
   if (!map) return null
   return (
-    <mesh>
+    <mesh renderOrder={overlay ? 3 : 0}>
       <planeGeometry args={world} />
-      <meshBasicMaterial map={map} transparent toneMapped={false} side={THREE.DoubleSide} />
+      <meshBasicMaterial
+        map={map}
+        transparent
+        toneMapped={false}
+        side={THREE.DoubleSide}
+        depthTest={!overlay}
+      />
     </mesh>
   )
 }

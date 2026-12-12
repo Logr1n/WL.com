@@ -82,6 +82,43 @@ export function panelTex() {
   }, [2, 2])
 }
 
+export function telemetryTex() {
+  const canvas = document.createElement('canvas')
+  canvas.width = 512
+  canvas.height = 256
+  const g = canvas.getContext('2d')
+  if (!g) throw new Error('canvas')
+  const colors = ['#3ec6ff', '#f4f7fb', '#ff3355', '#e6c200', '#8dffc1']
+  const paint = (shift: number) => {
+    g.fillStyle = '#071018'
+    g.fillRect(0, 0, 512, 256)
+    for (let row = 0; row < 10; row++) {
+      for (let col = 0; col < 16; col++) {
+        g.globalAlpha = 0.4 + ((col + shift + row) % 4) * 0.14
+        g.fillStyle = colors[(row + col + shift) % colors.length]
+        const w = 10 + ((col * 13 + row * 7 + shift * 3) % 14)
+        g.fillRect(10 + col * 31, 10 + row * 24, w, 12)
+      }
+    }
+    g.globalAlpha = 1
+  }
+  paint(0)
+  const tex = new THREE.CanvasTexture(canvas)
+  tex.colorSpace = THREE.SRGBColorSpace
+  return { tex, paint }
+}
+
+export function asphaltTex() {
+  return canvasTex('asphalt', 256, 256, (g) => {
+    g.fillStyle = '#2c2e33'
+    g.fillRect(0, 0, 256, 256)
+    for (let i = 0; i < 500; i++) {
+      g.fillStyle = Math.random() > 0.5 ? '#24262b' : '#3a3d44'
+      g.fillRect(Math.random() * 256, Math.random() * 256, 2, 2)
+    }
+  }, [3, 6])
+}
+
 export function rubberTex() {
   return canvasTex('rubber', 128, 64, (g) => {
     g.fillStyle = '#161616'

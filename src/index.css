@@ -1,15 +1,39 @@
+/* Hallmark · theme: custom · idea: night pit radio · surface: absolute · nav: none · footer: none · hero: stage · copy: verbatim · job: start the test */
+/* Hallmark · pre-emit critique: P5 H5 E4 S5 R4 V4 · weakest: E, the glass plaque sits on a live scene so the type cannot be a marketing hero; the radio line stays the first screen */
+
+:root {
+  --bg: #07080d;
+  --ink: #f4f1ea;
+  --paper: #fff6ea;
+  --signal: #ff2a3a;
+  --glass: rgba(10, 12, 16, 0.46);
+  --line: rgba(255, 255, 255, 0.2);
+  --haze: rgba(255, 255, 255, 0.28);
+  --glow: rgba(255, 40, 60, 0.85);
+  --face: Oswald, sans-serif;
+  --shadow: rgba(0, 0, 0, 0.35);
+  --lamp: rgba(255, 30, 50, 0.35);
+  --wash: rgba(255, 255, 255, 0.08);
+  --gas-glow: rgba(255, 30, 40, 0.7);
+}
+
+html,
+body {
+  overflow-x: clip;
+}
+
 html,
 body,
 #root {
   margin: 0;
   height: 100%;
-  background: #07080d;
-  color: #f4f1ea;
-  font-family: Oswald, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--face);
 }
 
 body {
-  overflow: hidden;
+  overflow-y: clip;
 }
 
 .stage,
@@ -18,12 +42,39 @@ body {
   position: relative;
   height: 100%;
   width: 100%;
-  background: #07080d;
+  background: var(--bg);
   cursor: pointer;
+}
+
+.stage:focus-visible,
+.gas:focus-visible {
+  outline: 2px solid var(--paper);
+  outline-offset: 3px;
 }
 
 .stage canvas {
   display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.pit-rays {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 32%;
+  z-index: 2;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  -webkit-mask-image: linear-gradient(to bottom, #000 20%, transparent);
+  mask-image: linear-gradient(to bottom, #000 20%, transparent);
+}
+
+.pit-rays-shader,
+.plaque-shader {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
 }
@@ -40,16 +91,18 @@ body {
 }
 
 .radio,
-.plaque,
+.plaque p,
 .fallback-line,
-.test-page p {
-  font-family: Oswald, sans-serif;
+.test-page p,
+.gas {
+  font-family: var(--face);
   font-weight: 700;
-  letter-spacing: 0.01em;
+  letter-spacing: normal;
 }
 
 .radio {
   position: absolute;
+  z-index: 3;
   left: 50%;
   top: 42%;
   transform: translate(-50%, -50%);
@@ -58,13 +111,16 @@ body {
   text-align: center;
   font-size: clamp(48px, 8vw, 112px);
   line-height: 0.95;
-  color: #fff6ea;
-  text-shadow: 0 0 24px rgba(255, 40, 60, 0.85), 0 0 4px #fff;
+  color: var(--paper);
+  text-shadow: 0 0 24px var(--glow), 0 0 4px var(--paper);
   pointer-events: none;
+  overflow-wrap: break-word;
+  min-width: 0;
 }
 
 .plaque {
   position: absolute;
+  z-index: 3;
   left: 50%;
   bottom: 6vh;
   transform: translateX(-50%);
@@ -72,15 +128,23 @@ body {
   margin: 0;
   padding: 16px 26px 18px;
   text-align: center;
+  color: var(--paper);
+  background: var(--glass);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 10px 40px var(--shadow);
+  pointer-events: none;
+  overflow: clip;
+}
+
+.plaque p {
+  position: relative;
+  z-index: 1;
+  margin: 0;
   font-size: clamp(22px, 3.1vw, 40px);
   line-height: 1.15;
-  color: #fff;
-  background: rgba(10, 12, 16, 0.46);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 18px;
-  backdrop-filter: blur(16px) saturate(1.25);
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
-  pointer-events: none;
+  overflow-wrap: break-word;
+  min-width: 0;
 }
 
 .plaque.side {
@@ -92,25 +156,25 @@ body {
   bottom: 8vh;
 }
 
-.dots {
+.meter {
   position: absolute;
+  z-index: 3;
   top: 18px;
   right: 18px;
-  display: flex;
-  gap: 7px;
-  pointer-events: none;
-}
-
-.dots i {
-  width: 18px;
+  width: 108px;
   height: 4px;
-  background: rgba(255, 255, 255, 0.28);
-  display: block;
+  background: var(--haze);
+  pointer-events: none;
+  overflow: clip;
 }
 
-.dots i.on {
-  background: #ff2a3a;
-  box-shadow: 0 0 10px #ff2a3a;
+.meter span {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: var(--signal);
+  box-shadow: 0 0 10px var(--signal);
+  transform-origin: left center;
 }
 
 .fallback,
@@ -122,9 +186,9 @@ body {
 
 .fallback {
   background:
-    radial-gradient(circle at 20% 80%, rgba(255, 30, 50, 0.35), transparent 28%),
-    radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.08), transparent 24%),
-    #07080d;
+    radial-gradient(circle at 20% 80%, var(--lamp), transparent 28%),
+    radial-gradient(circle at 80% 20%, var(--wash), transparent 24%),
+    var(--bg);
 }
 
 .fallback-line,
@@ -134,6 +198,8 @@ body {
   text-align: center;
   font-size: clamp(40px, 7vw, 88px);
   line-height: 0.95;
+  overflow-wrap: break-word;
+  min-width: 0;
 }
 
 .test-page p {
@@ -145,14 +211,11 @@ body {
   border: 0;
   border-radius: 999px;
   padding: 18px 36px;
-  background: #ff1c2a;
-  color: #fff;
-  font-family: Oswald, sans-serif;
-  font-weight: 700;
+  background: var(--signal);
+  color: var(--paper);
   font-size: 42px;
-  letter-spacing: 0.08em;
   cursor: pointer;
-  box-shadow: 0 0 30px rgba(255, 30, 40, 0.7);
+  box-shadow: 0 0 30px var(--gas-glow);
 }
 
 @media (max-width: 760px) {
@@ -162,5 +225,11 @@ body {
     width: min(920px, 92vw);
     text-align: center;
     bottom: 4vh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage.glitch {
+    animation: none;
   }
 }
