@@ -5,6 +5,7 @@ import { GlitchMode } from 'postprocessing'
 import { useNavigate } from 'react-router-dom'
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
+import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLightUniformsLib.js'
 import { Garage } from './Garage'
 import { F1Car } from './F1Car'
 import { Figurine, type Pose } from './Figurine'
@@ -16,6 +17,7 @@ function LocalEnv() {
   const { gl, scene } = useThree()
   useEffect(() => {
     const pmrem = new THREE.PMREMGenerator(gl)
+    RectAreaLightUniformsLib.init()
     const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture
     scene.environment = env
     return () => {
@@ -55,7 +57,7 @@ function Rig({ beat, mobile }: { beat: number; mobile: boolean }) {
 
 function EnvLevel({ lit }: { lit: number }) {
   const { scene } = useThree()
-  scene.environmentIntensity = 0.02 + (lit / 8) * 0.85
+  scene.environmentIntensity = 0.03 + (lit / 8) * 1.05
   return null
 }
 
@@ -72,7 +74,7 @@ function Hero({ beat }: { beat: number }) {
   })
   return (
     <group ref={ref}>
-      <F1Car livery={RED_BULL} scale={1.28} panel={beat === 2} />
+      <F1Car livery={RED_BULL} scale={1.18} panel={beat === 2} />
     </group>
   )
 }
@@ -310,19 +312,37 @@ function Scene({
       <fog attach="fog" args={['#07080d', 9, 26]} />
       <LocalEnv />
       <EnvLevel lit={lit} />
-      <ambientLight intensity={0.008 + Math.min(lit, 8) * 0.028} />
+      <ambientLight intensity={0.01 + Math.min(lit, 8) * 0.035} />
+      <hemisphereLight args={['#1a2030', '#0a0a0c', 0.04 + (lit / 8) * 0.25]} />
+      <rectAreaLight
+        position={[0, 3.05, -0.3]}
+        rotation={[-Math.PI / 2, 0, 0]}
+        width={2.2}
+        height={0.95}
+        intensity={(lit / 8) * 55}
+        color="#fff6ea"
+      />
+      <rectAreaLight
+        position={[-1.9, 3.05, -1.6]}
+        rotation={[-Math.PI / 2, 0, 0]}
+        width={1.4}
+        height={0.7}
+        intensity={(lit / 8) * 32}
+        color="#fff6ea"
+      />
       <spotLight
-        position={[0.4, 5.4, 1.5]}
-        angle={0.85}
-        penumbra={0.65}
-        intensity={lit > 5 ? 70 : 0}
-        color="#f6f1e6"
+        position={[0.2, 3.3, 0.2]}
+        angle={0.7}
+        penumbra={0.85}
+        intensity={lit > 4 ? 48 : 0}
+        color="#fff4e4"
         castShadow
         shadow-mapSize-width={1024}
         shadow-mapSize-height={1024}
       />
-      <pointLight position={[-3.2, 2.2, 0.2]} color="#ff2440" intensity={lit > 0 ? 16 : 0} distance={9} />
-      <pointLight position={[3.2, 2.2, -0.4]} color="#ff2440" intensity={lit > 2 ? 14 : 0} distance={9} />
+      <spotLight position={[0, 2.4, -7.2]} angle={0.55} penumbra={1} intensity={lit > 5 ? 18 : 0} color="#9eb4d4" />
+      <pointLight position={[-3.6, 1.8, 0.2]} color="#ff2440" intensity={lit > 0 ? 12 : 0} distance={8} />
+      <pointLight position={[3.6, 1.8, -0.5]} color="#ff2440" intensity={lit > 2 ? 10 : 0} distance={8} />
       <Rig beat={beat} mobile={mobile} />
       <Garage lit={lit} />
       <Suspense fallback={null}>
@@ -387,7 +407,7 @@ export function PitScene({
       }}
       onCreated={({ gl }) => {
         gl.setClearColor('#07080d')
-        gl.toneMappingExposure = 1.05
+        gl.toneMappingExposure = 1.2
       }}
     >
       <Scene beat={beat} mobile={mobile} lit={lit} setBeat={setBeat} />

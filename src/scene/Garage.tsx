@@ -1,7 +1,8 @@
 import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { MeshReflectorMaterial } from '@react-three/drei'
+import { MeshReflectorMaterial, RoundedBox } from '@react-three/drei'
 import * as THREE from 'three'
+import { checkerTex, panelTex } from './textures'
 
 const REDS: [number, number, number][] = [
   [-3.7, 2.3, 1.4],
@@ -17,25 +18,7 @@ const WHITES: [number, number, number][] = [
 ]
 
 function useChecker() {
-  return useMemo(() => {
-    const canvas = document.createElement('canvas')
-    canvas.width = 512
-    canvas.height = 512
-    const g = canvas.getContext('2d')
-    if (!g) throw new Error('canvas')
-    const n = 8
-    for (let y = 0; y < n; y++) {
-      for (let x = 0; x < n; x++) {
-        g.fillStyle = (x + y) % 2 === 0 ? '#0c0d11' : '#3c414c'
-        g.fillRect((x * 512) / n, (y * 512) / n, 512 / n, 512 / n)
-      }
-    }
-    const tex = new THREE.CanvasTexture(canvas)
-    tex.wrapS = tex.wrapT = THREE.RepeatWrapping
-    tex.repeat.set(7, 9)
-    tex.colorSpace = THREE.SRGBColorSpace
-    return tex
-  }, [])
+  return useMemo(() => checkerTex(), [])
 }
 
 function useFlag() {
@@ -62,17 +45,10 @@ export function Garage({ lit }: { lit: number }) {
   const checker = useChecker()
   const flagTex = useFlag()
   const flag = useRef<THREE.Mesh>(null)
-  const tiles = useRef<THREE.Mesh>(null)
   const reds = REDS.length
+  const panels = useMemo(() => panelTex(), [])
   useFrame(({ clock }) => {
-    const glow = lit / 8
-    if (flag.current) {
-      flag.current.rotation.z = Math.sin(clock.elapsedTime * 0.8) * 0.06
-      const flagMat = flag.current.material
-      if (!Array.isArray(flagMat) && 'opacity' in flagMat) flagMat.opacity = glow
-    }
-    const mat = tiles.current?.material
-    if (mat && !Array.isArray(mat) && 'opacity' in mat) mat.opacity = glow * 0.85
+    if (flag.current) flag.current.rotation.z = Math.sin(clock.elapsedTime * 0.8) * 0.06
   })
 
   return (
@@ -87,12 +63,12 @@ export function Garage({ lit }: { lit: number }) {
           mirror={0.42}
           roughness={0.62}
           metalness={0.45}
-          color="#07080c"
+          color="#0a0c10"
         />
       </mesh>
-      <mesh ref={tiles} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.015, -1]}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, -1]} receiveShadow>
         <planeGeometry args={[14, 16]} />
-        <meshBasicMaterial map={checker} transparent opacity={0} />
+        <meshStandardMaterial map={checker} roughness={0.55} metalness={0.18} />
       </mesh>
       <mesh position={[0, 1.6, -7.2]}>
         <planeGeometry args={[16, 4]} />
@@ -101,7 +77,7 @@ export function Garage({ lit }: { lit: number }) {
       {[-4.15, 4.15].map((x) => (
         <mesh key={x} position={[x, 1.7, -1]}>
           <boxGeometry args={[0.18, 3.4, 12]} />
-          <meshStandardMaterial color="#12141a" roughness={0.8} metalness={0.2} />
+          <meshStandardMaterial color="#12141a" map={panels} roughness={0.62} metalness={0.35} />
         </mesh>
       ))}
       <mesh position={[0, 3.45, -1]}>
@@ -149,7 +125,59 @@ export function Garage({ lit }: { lit: number }) {
 
       <mesh ref={flag} position={[-2.4, 2.7, -0.4]} rotation={[0.1, 0.4, 0]}>
         <planeGeometry args={[1.15, 0.7]} />
-        <meshBasicMaterial map={flagTex} transparent opacity={0} side={THREE.DoubleSide} toneMapped={false} />
+        <meshStandardMaterial map={flagTex} roughness={0.55} side={THREE.DoubleSide} />
+      </mesh>
+
+      {[
+        [0, 3.22, -0.3, 2.4, 0.12, 1.05],
+        [-1.9, 3.22, -1.6, 1.5, 0.1, 0.75],
+        [1.8, 3.22, -2.1, 1.5, 0.1, 0.75],
+      ].map(([x, y, z, w, h, d], i) => (
+        <group key={`box${i}`} position={[x, y, z]}>
+          <mesh>
+            <boxGeometry args={[w + 0.08, 0.08, d + 0.08]} />
+            <meshStandardMaterial color="#1a1c22" metalness={0.5} roughness={0.4} />
+          </mesh>
+          <mesh position={[0, -0.06, 0]}>
+            <boxGeometry args={[w, 0.04, d]} />
+            <meshStandardMaterial
+              color="#fff6ea"
+              emissive="#fff1dc"
+              emissiveIntensity={(lit / 8) * (i === 0 ? 6 : 4)}
+              toneMapped={false}
+            />
+          </mesh>
+        </group>
+      ))}
+
+      <group position={[-3.55, 0.7, 0.4]}>
+        <RoundedBox args={[0.55, 1.15, 1.3]} radius={0.04} smoothness={2}>
+          <meshStandardMaterial color="#8d1a22" metalness={0.35} roughness={0.45} />
+        </RoundedBox>
+        {[0.28, 0.05, -0.18, -0.4].map((y) => (
+          <mesh key={y} position={[0.28, y, 0]}>
+            <boxGeometry args={[0.02, 0.16, 1.15]} />
+            <meshStandardMaterial color="#c5c8ce" metalness={0.7} roughness={0.25} />
+          </mesh>
+        ))}
+      </group>
+
+      <group position={[3.35, 0.36, -2.2]}>
+        {[0, 1, 2, 3].map((i) => (
+          <mesh key={i} position={[0, i * 0.18, (i % 2) * 0.04]} rotation={[Math.PI / 2, 0, 0.4]}>
+            <torusGeometry args={[0.28, 0.09, 10, 20]} />
+            <meshStandardMaterial color="#1a1a1a" roughness={0.8} />
+          </mesh>
+        ))}
+      </group>
+
+      <mesh position={[0, 1.5, -6.85]}>
+        <planeGeometry args={[6.5, 2.6]} />
+        <meshBasicMaterial color="#05070c" />
+      </mesh>
+      <mesh position={[2.4, 0.55, -6.6]}>
+        <boxGeometry args={[0.08, 0.08, 0.08]} />
+        <meshStandardMaterial color="#ffb703" emissive="#ffb703" emissiveIntensity={lit > 4 ? 3 : 0} />
       </mesh>
 
       <group position={[2.15, 0, 0.35]}>

@@ -9,6 +9,8 @@ export type Livery = {
   tcam: string
   /** silver = Mercedes side stripes, lime = Aston pinstripe, red = Red Bull nose wedge */
   mark: 'silver' | 'lime' | 'red' | 'white'
+  /** 2026: bull — короткий понтон и широкий нос, ferrari — длинный понтон, merc — высокий нос и широкий понтон, aston — узкий понтон */
+  shape: 'bull' | 'ferrari' | 'merc' | 'aston'
 }
 
 /** Цвета сезона 2026 по фото в references/cars, без спонсорских надписей. */
@@ -22,6 +24,7 @@ export const RED_BULL: Livery = {
   number: '3',
   tcam: '#111111',
   mark: 'red',
+  shape: 'bull',
 }
 
 export const FERRARI: Livery = {
@@ -34,6 +37,7 @@ export const FERRARI: Livery = {
   number: '16',
   tcam: '#111111',
   mark: 'white',
+  shape: 'ferrari',
 }
 
 export const MERCEDES: Livery = {
@@ -46,6 +50,7 @@ export const MERCEDES: Livery = {
   number: '12',
   tcam: '#e2c200',
   mark: 'silver',
+  shape: 'merc',
 }
 
 export const ASTON: Livery = {
@@ -58,4 +63,5 @@ export const ASTON: Livery = {
   number: '14',
   tcam: '#e2c200',
   mark: 'lime',
+  shape: 'aston',
 }
