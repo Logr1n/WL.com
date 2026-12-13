@@ -1,6 +1,5 @@
 import { useMemo } from 'react'
 import * as THREE from 'three'
-import { CAR_LINES } from '../copy'
 import type { Livery } from './liveries'
 import { LabelPlane } from './LabelPlane'
 import { carbonTex, rubberTex } from './textures'
@@ -113,7 +112,7 @@ function Wheel({ x, z, radius }: { x: number; z: number; radius: number }) {
   )
 }
 
-export function F1Car({ livery, scale = 1, panel = false }: { livery: Livery; scale?: number; panel?: boolean }) {
+export function F1Car({ livery, scale = 1 }: { livery: Livery; scale?: number }) {
   const body = useMemo(() => loftGeometry(stationsFor(livery.shape)), [livery.shape])
   const carbon = carbonTex()
   const wing = (args: [number, number, number], position: [number, number, number], key?: string) => (
@@ -195,7 +194,7 @@ export function F1Car({ livery, scale = 1, panel = false }: { livery: Livery; sc
           canvas={[256, 200]}
           width={256}
           height={200}
-          style={{ fg: '#ffffff', bg: 'transparent' }}
+          style={{ fg: livery.cover, bg: 'transparent' }}
         />
       </group>
       <Wheel x={1.12} z={0.55} radius={0.27} />
@@ -206,24 +205,6 @@ export function F1Car({ livery, scale = 1, panel = false }: { livery: Livery; sc
       <Rod a={[0.7, 0.28, 0.16]} b={[1.12, 0.26, 0.4]} />
       <Rod a={[-0.55, 0.4, 0.18]} b={[-0.82, 0.36, 0.42]} />
       <Rod a={[-1.05, 0.32, 0.16]} b={[-0.82, 0.3, 0.42]} />
-      {panel && (
-        <group position={[0.05, 0.98, 0.62]}>
-          <mesh position={[0, 0, -0.05]}>
-            <boxGeometry args={[1.7, 0.7, 0.04]} />
-            <meshStandardMaterial color="#2a2112" emissive="#ffb703" emissiveIntensity={0.55} toneMapped={false} />
-          </mesh>
-          <group position={[0, 0, 0.02]}>
-            <LabelPlane
-              lines={CAR_LINES}
-              world={[1.58, 0.62]}
-              canvas={[1600, 600]}
-              width={1600}
-              height={600}
-              style={{ fg: '#1a1206', bg: '#ffe7a8', glow: '#ffb703', radius: 26 }}
-            />
-          </group>
-        </group>
-      )}
     </group>
   )
 }
