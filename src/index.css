@@ -1,0 +1,314 @@
+/* Hallmark · theme: custom · idea: portrait ribbon · surface: stage · nav: none · footer: none · hero: portrait · copy: verbatim · job: start the test */
+/* Hallmark · pre-emit critique: P5 H4 E4 S4 R4 V4 · weakest: H, one locked phrase fills the screen, so the hero is the portrait plus that line */
+/* waiver: copy verbatim — the five phrases stay whole; the stage is full-bleed like the portrait reference, so the measure is the viewport; no disabled control on this page */
+
+:root {
+  --paper: #f8f8f3;
+  --olive: #282c20;
+  --ink: #111112;
+  --line: rgb(40 44 32 / 0.34);
+  --line-soft: rgb(40 44 32 / 0.16);
+  --accent: #ff4f86;
+  --gas: #e10600;
+  --gas-ink: #f8f8f3;
+  --focus: #ff4f86;
+  --serif: "Cormorant Garamond", "Times New Roman", serif;
+  --grotesk: Oswald, sans-serif;
+  --script: Caveat, cursive;
+  --shadow: rgb(17 17 18 / 0.18);
+}
+
+html,
+body {
+  overflow-x: clip;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+body {
+  font-family: var(--serif);
+}
+
+.stage {
+  position: relative;
+  height: 100%;
+  min-height: 100%;
+  overflow: clip;
+  background: var(--paper);
+  cursor: crosshair;
+}
+
+.contours {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.contours path {
+  fill: none;
+  stroke: var(--line-soft);
+  stroke-width: 1.25;
+}
+
+.trail {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.ribbon {
+  position: absolute;
+  z-index: 3;
+  left: 4vw;
+  right: 4vw;
+  top: 6vh;
+  margin: 0;
+  max-width: 92vw;
+  min-width: 0;
+  overflow-wrap: break-word;
+  font-family: var(--grotesk);
+  font-weight: 700;
+  font-size: clamp(1.8rem, 4.6vw, 4.5rem);
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+  color: var(--olive);
+  text-align: center;
+}
+
+.ribbon span {
+  font: inherit;
+  color: inherit;
+}
+
+.script {
+  position: absolute;
+  z-index: 6;
+  top: 4vh;
+  left: 7vw;
+  margin: 0;
+  font-family: var(--script);
+  font-size: clamp(2.4rem, 5vw, 4.6rem);
+  font-weight: 500;
+  color: var(--accent);
+  transform: rotate(-8deg);
+  pointer-events: none;
+}
+
+.portrait {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  bottom: -22vh;
+  width: min(680px, 52vw);
+  height: 112vh;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+}
+
+.layer.close {
+  transform: translate(7%, 2%) scale(1.05);
+  z-index: 0;
+}
+
+.layer.bare,
+.layer.suit {
+  z-index: 1;
+}
+
+.eyeline {
+  position: absolute;
+  z-index: 2;
+  left: -20vw;
+  right: -20vw;
+  top: 46%;
+  height: 2px;
+  background: var(--accent);
+  pointer-events: none;
+}
+
+.float,
+.aside {
+  position: absolute;
+  z-index: 6;
+  pointer-events: none;
+  object-fit: contain;
+}
+
+.float.ferrari,
+.float.merc {
+  z-index: 5;
+  transform: scaleX(-1);
+}
+
+.float.bull {
+  z-index: 5;
+}
+
+.float.alonso,
+.float.kimi,
+.float.edge {
+  z-index: 8;
+}
+
+.aside {
+  width: min(22vw, 220px);
+  filter: drop-shadow(0 10px 18px var(--shadow));
+}
+
+.aside.hat {
+  left: 2vw;
+  bottom: 8vh;
+}
+
+.aside.dress {
+  left: 2vw;
+  bottom: 4vh;
+  width: min(14vw, 140px);
+}
+
+.aside.night {
+  left: 2vw;
+  top: 16vh;
+  width: min(18vw, 180px);
+}
+
+.gas {
+  position: absolute;
+  z-index: 7;
+  left: 50%;
+  top: 62%;
+  width: min(34vw, 340px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border: 0;
+  border-radius: 50%;
+  background: var(--gas);
+  color: var(--gas-ink);
+  font-family: var(--grotesk);
+  font-weight: 700;
+  font-size: clamp(1.8rem, 3.4vw, 3.2rem);
+  cursor: pointer;
+}
+
+.gas:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 6px;
+}
+
+.gas:active {
+  transform: translate(-50%, -50%) scale(0.98);
+}
+
+.hint {
+  position: absolute;
+  z-index: 6;
+  left: 4vw;
+  bottom: 2.2vh;
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 1.05rem;
+  color: var(--olive);
+}
+
+.meter {
+  position: absolute;
+  z-index: 6;
+  right: 4vw;
+  bottom: 2.6vh;
+  width: 18vw;
+  height: 2px;
+  background: var(--line-soft);
+}
+
+.meter span {
+  display: block;
+  height: 100%;
+  background: var(--olive);
+  transform-origin: left center;
+}
+
+.drive {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.drive canvas {
+  width: 100%;
+  height: 100%;
+}
+
+.test-page {
+  min-height: 100%;
+  display: grid;
+  place-items: center;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.test-page p {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(2.4rem, 7vw, 5rem);
+}
+
+@media (max-width: 760px) {
+  .ribbon {
+    top: 8vh;
+    font-size: clamp(1.65rem, 8.4vw, 2.5rem);
+    left: 3vw;
+    right: 3vw;
+  }
+
+  .portrait {
+    width: 92vw;
+    height: 70vh;
+    bottom: -4vh;
+  }
+
+  .script {
+    font-size: 2.4rem;
+    left: 4vw;
+  }
+
+  .aside {
+    width: 28vw;
+  }
+
+  .gas {
+    width: min(62vw, 280px);
+    top: 68%;
+  }
+
+  .hint {
+    font-size: 0.95rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trail {
+    display: none;
+  }
+}
