@@ -79,6 +79,10 @@ body {
   height: 100%;
 }
 
+.plaque-shader {
+  opacity: 0.42;
+}
+
 .stage.glitch {
   animation: hit 0.32s linear;
 }
@@ -129,7 +133,7 @@ body {
   padding: 16px 26px 18px;
   text-align: center;
   color: var(--paper);
-  background: var(--glass);
+  background: rgba(8, 10, 14, 0.86);
   border: 1px solid var(--line);
   border-radius: 18px;
   box-shadow: 0 10px 40px var(--shadow);

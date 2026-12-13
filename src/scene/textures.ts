@@ -26,7 +26,7 @@ export function checkerTex() {
     for (let y = 0; y < n; y++) {
       for (let x = 0; x < n; x++) {
         const dark = (x + y) % 2 === 0
-        g.fillStyle = dark ? '#12141a' : '#3a3e48'
+        g.fillStyle = dark ? '#12141a' : '#c5cad2'
         const s = 512 / n
         g.fillRect(x * s, y * s, s, s)
         g.strokeStyle = 'rgba(0,0,0,0.45)'
@@ -38,7 +38,7 @@ export function checkerTex() {
         }
       }
     }
-  }, [6, 7])
+  }, [2, 2.4])
 }
 
 export function carbonTex() {

@@ -107,7 +107,7 @@ function Wheel({ x, z, radius }: { x: number; z: number; radius: number }) {
       </mesh>
       <mesh rotation={[Math.PI / 2, 0, 0]}>
         <torusGeometry args={[radius * 0.97, 0.018, 8, 28]} />
-        <meshStandardMaterial color="#e6c200" roughness={0.35} />
+        <meshStandardMaterial color="#e10600" emissive="#ff2436" emissiveIntensity={0.35} roughness={0.4} />
       </mesh>
     </group>
   )

@@ -11,7 +11,6 @@ import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLigh
 import { Garage } from './Garage'
 import { F1Car } from './F1Car'
 import { Figurine, type Pose } from './Figurine'
-import { LabelPlane } from './LabelPlane'
 import { ASTON, FERRARI, MERCEDES, RED_BULL } from './liveries'
 import { BOARD_LINES, GAS } from '../copy'
 import { PitRays } from './PitShaders'
@@ -45,29 +44,69 @@ function Rig({ beat, mobile }: { beat: number; mobile: boolean }) {
   }, [])
   useFrame((state, dt) => {
     const cam = state.camera as THREE.PerspectiveCamera
-    const dest = new THREE.Vector3(mobile ? 0 : 0.05, mobile ? 2.35 : 1.78, mobile ? 9.6 : 6.4)
-    if (beat === 1) dest.x = mobile ? -0.4 : -0.55
-    if (beat === 2) dest.set(0, mobile ? 1.85 : 1.55, mobile ? 7.5 : 6.5)
-    if (beat >= 3 && beat < 5) dest.x = mobile ? 0.55 : 0.85
-    if (beat === 5) dest.set(0, mobile ? 2.15 : 1.7, mobile ? 9.4 : 7.1)
+    const dest = new THREE.Vector3(mobile ? 0 : 0.05, mobile ? 1.85 : 1.28, mobile ? 8.2 : 6.15)
+    if (beat === 1) dest.set(mobile ? -0.2 : -0.15, mobile ? 1.75 : 1.28, mobile ? 7.4 : 6.35)
+    if (beat === 2) dest.set(0, mobile ? 1.65 : 1.16, mobile ? 6.6 : 4.7)
+    if (beat >= 3 && beat < 5) dest.set(mobile ? 0.15 : 0.08, mobile ? 1.6 : 1.22, mobile ? 6.2 : 4.85)
+    if (beat === 5) dest.set(0, mobile ? 1.85 : 1.48, mobile ? 7.2 : 5.55)
     dest.z -= fly.current * (mobile ? 1.6 : 2.1)
     dest.y -= fly.current * 0.18
     const k = 1 - Math.exp(-1.8 * dt)
     cam.position.lerp(dest, k)
     const lookAt = new THREE.Vector3(
-      beat === 5 || beat === 2 ? 0 : dest.x * 0.15,
-      beat === 2 ? 0.62 : beat === 5 ? 1.0 : 1.12,
-      beat === 2 ? 0.15 : -0.15,
+      beat === 1 ? 0.2 : beat === 2 || beat === 5 ? 0 : beat >= 3 ? 0.45 : dest.x * 0.2,
+      beat === 2 ? 0.5 : beat === 5 ? 0.55 : beat === 1 ? 0.82 : beat >= 3 ? 0.7 : 0.75,
+      beat === 2 ? -0.1 : beat === 5 ? 2.15 : beat === 1 ? -0.15 : beat >= 3 ? 0.85 : -0.15,
     )
     look.current.lerp(lookAt, k)
     cam.lookAt(look.current)
-    const fov = mobile ? (beat === 2 ? 40 : 46) : beat === 2 ? 36 : 33
+    const fov = mobile ? (beat === 5 ? 52 : 48) : beat === 5 ? 44 : beat === 2 ? 34 : 38
     if (Math.abs(cam.fov - fov) > 0.05) {
       cam.fov += (fov - cam.fov) * k
       cam.updateProjectionMatrix()
     }
   })
   return null
+}
+
+function Mood({ beat, lit }: { beat: number; lit: number }) {
+  const { scene } = useThree()
+  useFrame(() => {
+    const fog = scene.fog as THREE.Fog | null
+    if (!fog) return
+    const deep = beat >= 3 && beat < 5
+    fog.color.set(deep ? '#0b1422' : '#07080d')
+    fog.near = deep ? 5.5 : 8
+    fog.far = deep ? 15 : 24
+  })
+  const deep = beat >= 3 && beat < 5
+  return (
+    <>
+      <rectAreaLight
+        position={[-3.55, 1.4, 0.1]}
+        rotation={[0, Math.PI / 2, 0]}
+        width={6}
+        height={0.2}
+        intensity={(lit / 8) * (deep ? 8 : 24)}
+        color="#ff2436"
+      />
+      <rectAreaLight
+        position={[3.55, 1.45, -0.6]}
+        rotation={[0, -Math.PI / 2, 0]}
+        width={6}
+        height={0.2}
+        intensity={(lit / 8) * 18}
+        color="#ff2436"
+      />
+      <spotLight
+        position={[-0.6, 3.55, -1.6]}
+        angle={0.4}
+        penumbra={0.75}
+        intensity={lit > 4 ? (deep ? 46 : 6) : 0}
+        color="#c5dcff"
+      />
+    </>
+  )
 }
 
 function EnvLevel({ lit }: { lit: number }) {
@@ -81,15 +120,19 @@ function Hero({ beat }: { beat: number }) {
   const pos = useRef(new THREE.Vector3(-0.15, 0, -1.45))
   const target = useRef(new THREE.Vector3())
   useFrame((_, dt) => {
-    const x = beat < 2 ? -0.15 : beat === 2 ? 0 : -3.3
-    const z = beat < 2 ? -1.45 : beat === 2 ? 0.05 : -4.4
+    const x = beat < 2 ? 0.65 : beat === 2 ? 0.15 : -2.7
+    const z = beat < 2 ? -1.15 : beat === 2 ? 0.05 : -4.2
     target.current.set(x, 0, z)
     pos.current.lerp(target.current, 1 - Math.exp(-(beat === 2 ? 1.05 : 2.4) * dt))
-    ref.current?.position.copy(pos.current)
+    if (ref.current) {
+      ref.current.position.copy(pos.current)
+      const yaw = beat < 2 ? 0.7 : beat === 2 ? 0.2 : -0.35
+      ref.current.rotation.y += (yaw - ref.current.rotation.y) * (1 - Math.exp(-2.4 * dt))
+    }
   })
   return (
     <group ref={ref}>
-      <F1Car livery={RED_BULL} scale={1.18} panel={beat === 2} />
+      <F1Car livery={RED_BULL} scale={beat === 2 ? 1.62 : 1.5} panel={beat === 2} />
     </group>
   )
 }
@@ -105,29 +148,34 @@ function Gas({ beat }: { beat: number }) {
     ref.current.visible = shown
   })
   return (
-    <group ref={ref} position={[0, 0.95, 2.35]}
+    <group
+      ref={ref}
+      position={[0, 0, 3.2]}
       onClick={(e) => {
         e.stopPropagation()
         if (beat >= 5) navigate('/test')
       }}
     >
-      <mesh>
-        <circleGeometry args={[0.74, 48]} />
-        <meshStandardMaterial color="#e10600" emissive="#ff2436" emissiveIntensity={0.55} roughness={0.4} />
+      <mesh position={[0, 0.14, 0]} castShadow>
+        <cylinderGeometry args={[1.12, 1.2, 0.28, 48]} />
+        <meshStandardMaterial color="#24282e" metalness={0.82} roughness={0.28} />
       </mesh>
-      <mesh position={[0, 0, 0.02]}>
-        <ringGeometry args={[0.74, 0.86, 48]} />
-        <meshBasicMaterial color="#ffd7db" toneMapped={false} />
+      <mesh position={[0, 0.34, 0]} castShadow>
+        <cylinderGeometry args={[0.92, 0.92, 0.18, 56]} />
+        <meshStandardMaterial color="#d10e16" emissive="#ff1828" emissiveIntensity={0.18} roughness={0.55} metalness={0.04} />
+      </mesh>
+      <mesh position={[0, 0.44, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[0.86, 0.94, 56]} />
+        <meshBasicMaterial color="#ff3044" toneMapped={false} side={THREE.DoubleSide} />
       </mesh>
       <Text
-        position={[0, 0, 0.16]}
+        position={[0, 0.46, 0]}
+        rotation={[-Math.PI / 2, 0, 0]}
         font={oswald}
-        fontSize={0.32}
+        fontSize={0.3}
         color="#fff6ea"
         anchorX="center"
         anchorY="middle"
-        renderOrder={4}
-        material-depthTest={false}
       >
         {GAS}
       </Text>
@@ -139,27 +187,22 @@ function Board({ beat }: { beat: number }) {
   const ref = useRef<THREE.Group>(null)
   const y = useRef(0.4)
   useFrame((_, dt) => {
-    const goal = beat >= 1 ? 1.68 : 0.35
+    const goal = beat >= 1 ? 1.02 : 0.2
     y.current += (goal - y.current) * (1 - Math.exp(-5 * dt))
     if (ref.current) ref.current.position.y = y.current
   })
   return (
-    <group ref={ref} position={[-0.85, 0.4, 1.55]} rotation={[-0.06, 0.18, 0]} visible={beat === 1}>
+    <group ref={ref} position={[-1.05, 0.35, 1.72]} rotation={[-0.08, 0.35, 0]} visible={beat === 1}>
       <mesh>
-        <boxGeometry args={[2.25, 1.22, 0.06]} />
-        <meshStandardMaterial color="#12141a" roughness={0.5} />
+        <boxGeometry args={[1.32, 0.76, 0.04]} />
+        <meshStandardMaterial color="#12141a" roughness={0.55} metalness={0.2} />
       </mesh>
-      <mesh position={[0, 0, 0.04]}>
-        <planeGeometry args={[2.05, 1.02]} />
-        <LabelPlane
-          lines={BOARD_LINES}
-          world={[2.05, 1.02]}
-          canvas={[1400, 700]}
-          width={1400}
-          height={700}
-          style={{ fg: '#fff4c2', bg: '#101218', glow: '#ffb703', radius: 24 }}
-        />
-      </mesh>
+      <Text position={[0, 0.12, 0.04]} font={oswald} fontSize={0.15} color="#f7f4ee" anchorX="center" anchorY="middle" maxWidth={1.15}>
+        {BOARD_LINES[0]}
+      </Text>
+      <Text position={[0, -0.12, 0.04]} font={oswald} fontSize={0.15} color="#f7f4ee" anchorX="center" anchorY="middle" maxWidth={1.15}>
+        {BOARD_LINES[1]}
+      </Text>
     </group>
   )
 }
@@ -174,7 +217,7 @@ function Effects({ beat }: { beat: number }) {
   const offset = hot ? new THREE.Vector2(0.0035, 0.0035) : new THREE.Vector2(0.0004, 0.0004)
   return (
     <EffectComposer multisampling={0}>
-      <Bloom intensity={0.7} luminanceThreshold={1.05} mipmapBlur />
+      <Bloom intensity={0.32} luminanceThreshold={1.45} mipmapBlur />
       <ChromaticAberration offset={offset} />
       <Glitch
         active={hot}
@@ -209,18 +252,19 @@ function Cast({ beat }: { beat: number }) {
   const dianaTarget = useRef(new THREE.Vector3())
   useFrame((_, dt) => {
     const aside = beat === 2
-    dianaTarget.current.set(beat >= 3 ? 1.35 : aside ? 2.4 : 1.25, 0, beat >= 3 ? 0.85 : 1.4)
+    const gift = beat >= 3 && beat < 5
+    dianaTarget.current.set(beat === 5 ? 1.05 : gift ? 1.45 : aside ? 2.15 : 1.35, 0, beat === 5 ? 2.05 : gift ? 1.72 : 1.55)
     dianaPos.current.lerp(dianaTarget.current, 1 - Math.exp(-2.2 * dt))
     diana.current?.position.copy(dianaPos.current)
     if (diana.current) {
-      const face = beat === 1 ? 0.15 : beat === 5 ? 0.85 : beat >= 3 ? -0.55 : -0.15
+      const face = beat === 1 ? 0.2 : beat === 5 ? -0.45 : beat >= 3 ? -0.7 : -0.15
       diana.current.rotation.y += (face - diana.current.rotation.y) * (1 - Math.exp(-3 * dt))
     }
   })
   const tags = beat >= 1
   return (
     <group>
-      <group position={[-1.85, 0, beat === 2 ? 1.65 : 1.15]} rotation={[0, beat === 5 ? -0.95 : beat === 1 ? 0.25 : 0.28, 0]}>
+      <group position={[beat === 4 ? -1.45 : -1.15, 0, beat === 5 ? 2.02 : beat === 4 ? 1.9 : beat === 2 ? 1.85 : 1.45]} rotation={[0, beat === 5 ? 0.42 : beat === 4 ? 0.7 : beat === 1 ? 0.35 : 0.2, 0]}>
         <Figurine
           face="/faces/artem.png"
           skin="#e0a888"
@@ -244,7 +288,7 @@ function Cast({ beat }: { beat: number }) {
           fit={0.4}
         />
       </group>
-      <group position={[beat === 2 ? 2.5 : 0.35, 0, beat === 2 ? 1.75 : 1.15]} rotation={[0, beat === 4 ? 0.55 : -0.1, 0]}>
+      <group position={[beat === 5 ? -0.15 : beat === 4 ? -0.85 : beat === 2 ? 2.2 : 0.15, 0, beat === 5 ? 0.85 : beat === 4 ? 1.15 : beat === 2 ? 1.9 : 1.2]} rotation={[0, beat === 4 ? 0.55 : beat === 5 ? 0.1 : -0.1, 0]}>
         <Figurine
           face="/faces/max.png"
           skin="#e7c2a4"
@@ -327,6 +371,7 @@ function Scene({
     <>
       <color attach="background" args={['#07080d']} />
       <fog attach="fog" args={['#07080d', 9, 26]} />
+      <Mood beat={beat} lit={lit} />
       <LocalEnv />
       <EnvLevel lit={lit} />
       <ambientLight intensity={0.01 + Math.min(lit, 8) * 0.035} />
@@ -351,7 +396,7 @@ function Scene({
         position={[0.2, 3.3, 0.2]}
         angle={0.7}
         penumbra={0.85}
-        intensity={lit > 4 ? 48 : 0}
+        intensity={lit > 4 ? 3 : 0}
         color="#fff4e4"
         castShadow
         shadow-mapSize-width={1024}
@@ -361,7 +406,15 @@ function Scene({
       <pointLight position={[-3.6, 1.8, 0.2]} color="#ff2440" intensity={lit > 0 ? 12 : 0} distance={8} />
       <pointLight position={[3.6, 1.8, -0.5]} color="#ff2440" intensity={lit > 2 ? 10 : 0} distance={8} />
       <Rig beat={beat} mobile={mobile} />
-      <Garage lit={lit} />
+      <rectAreaLight
+        position={[0.1, 2.85, 0.4]}
+        rotation={[-Math.PI / 2, 0, 0]}
+        width={5}
+        height={4}
+        intensity={(lit / 8) * 7}
+        color="#f4f1ea"
+      />
+      <Garage lit={lit} beat={beat} />
       <Suspense fallback={null}>
         <Cast beat={beat} />
         <Hero beat={beat} />
@@ -418,7 +471,7 @@ export function PitScene({
     <Canvas
       shadows
       dpr={[1, 1.5]}
-      camera={{ position: [0.05, 1.74, 6.25], fov: mobile ? 43 : 32 }}
+      camera={{ position: [0.05, 1.18, 5.4], fov: mobile ? 48 : 36 }}
       gl={{ antialias: true, alpha: false, powerPreference: 'high-performance', toneMapping: THREE.ACESFilmicToneMapping }}
       onPointerMissed={() => {
         if (beat < 5) setBeat(beat + 1)
